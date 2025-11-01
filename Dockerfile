@@ -14,7 +14,7 @@ COPY --from=builder /app/target/release/rehoster /usr/local/bin/rehoster
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-EXPOSE 9999
+EXPOSE 8001
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["rehoster", "proxy"]

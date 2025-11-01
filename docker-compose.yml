@@ -3,6 +3,11 @@ name: rehoster
 services:
   proxy:
     build: .
+    ports:
+      - "8001:8001"
+      - "5432:5432"
+      - "6379:6379"
+      - "6380:6380"
     cap_add:
       - NET_ADMIN
     volumes:

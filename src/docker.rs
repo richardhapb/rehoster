@@ -61,16 +61,15 @@ pub fn get_network_id(name: &str) -> std::io::Result<Option<String>> {
         .map(|n| n.id.clone()))
 }
 
-pub fn connect_to_network(network_id: &str, container_id: &str) -> std::io::Result<()> {
+pub fn connect_to_network(network_id: &str, container_id: &str) -> std::io::Result<Vec<u8>> {
     let body_str = format!("{{\"Container\": \"{container_id}\"}}");
-    let body_len = body_str.len();
+    let body_rq = body_str.as_bytes();
+    let body_len = body_rq.len();
 
     let raw_str = format!(
-        "POST /networks/{network_id}/connect\r\nContent-Type: application/json\r\nContent-Length: {body_len}"
+        "POST /networks/{network_id}/connect HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: {body_len}"
     );
-    make_request(raw_str.as_bytes(), Some(body_str.as_bytes()))?;
-
-    Ok(())
+    make_request(raw_str.as_bytes(), Some(body_rq))
 }
 
 pub fn get_containers() -> std::io::Result<ContainerList> {
