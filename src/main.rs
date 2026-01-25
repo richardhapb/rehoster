@@ -1,5 +1,3 @@
-static KITCHEN_NET: &str = "ddirt_network";
-
 mod docker;
 mod proxy;
 
@@ -13,6 +11,9 @@ use proxy::ProxyRouter;
 struct Cli {
     #[command(subcommand)]
     cmd: Command,
+
+    #[arg(short, long)]
+    network: Option<String>,
 }
 
 #[derive(Subcommand)]
@@ -20,7 +21,7 @@ enum Command {
     Proxy,
 }
 
-fn main() -> std::io::Result<()> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     match cli.cmd {
@@ -32,10 +33,11 @@ fn main() -> std::io::Result<()> {
                 .find(|c| c.names.first().unwrap_or(&"".into()) == "/rehoster-proxy-1");
             match proxy_container {
                 Some(proxy) => {
-                    let nid = get_network_id(KITCHEN_NET)?.unwrap_or_else(|| {
-                        eprintln!("Network not found");
-                        std::process::exit(1);
-                    });
+                    let nid = get_network_id(&cli.network.unwrap_or(std::env::var("NETWORK")?))?
+                        .unwrap_or_else(|| {
+                            eprintln!("Network not found");
+                            std::process::exit(1);
+                        });
 
                     let response = connect_to_network(&nid, &proxy.id)?;
                     println!("Response: {}", String::from_utf8_lossy(&response));

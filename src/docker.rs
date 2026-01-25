@@ -5,18 +5,16 @@ use std::os::unix::net::UnixStream;
 // To connect a container to a network should use `POST /networks/(id or name)/connect`
 
 #[derive(Deserialize, Debug)]
+#[serde(rename_all = "PascalCase")]
 pub struct Container {
-    #[serde(rename = "Id")]
     pub id: String,
-    #[serde(rename = "Names")]
     pub names: Vec<String>,
 }
 
 #[derive(Deserialize, Debug)]
+#[serde(rename_all = "PascalCase")]
 pub struct Network {
-    #[serde(rename = "Id")]
     pub id: String,
-    #[serde(rename = "Name")]
     pub name: String,
 }
 
